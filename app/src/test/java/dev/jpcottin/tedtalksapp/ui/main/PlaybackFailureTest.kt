@@ -18,6 +18,22 @@ class PlaybackFailureTest {
     }
 
     @Test
+    fun aServerError_isTemporaryNotAMissingFile() {
+        assertEquals(
+            "The video's server is not answering right now (HTTP 503). Try again later.",
+            PlaybackFailure.describe(PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS, 503, isAudio = false),
+        )
+        assertEquals(
+            "The audio's server is not answering right now (HTTP 500). Try again later.",
+            PlaybackFailure.describe(PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS, 500, isAudio = true),
+        )
+        assertEquals(
+            "TED no longer serves this talk's video (its server answered HTTP 410). The talk is still listed, but there is nothing left to play.",
+            PlaybackFailure.describe(PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS, 410, isAudio = false),
+        )
+    }
+
+    @Test
     fun noNetwork_asksToCheckTheConnection() {
         assertEquals(
             "The audio could not be reached. Check your connection and try again.",
