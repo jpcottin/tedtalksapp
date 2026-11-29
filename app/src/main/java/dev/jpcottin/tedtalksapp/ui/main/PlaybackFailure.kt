@@ -23,6 +23,11 @@ object PlaybackFailure {
         val file = if (isAudio) "audio" else "video"
         val name = PlaybackException.getErrorCodeName(errorCode)
         return when (errorCode) {
+            // A 5xx is the server failing for now, not the file being gone: telling the
+            // user there is nothing left to play would make them give up on a talk that
+            // plays again once the server recovers.
+            PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS if httpStatus != null && httpStatus >= 500 ->
+                "The $file's server is not answering right now (HTTP $httpStatus). Try again later."
             PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
             PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ->
                 "TED no longer serves this talk's $file" +
