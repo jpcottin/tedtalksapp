@@ -24,13 +24,13 @@ jobs:
       run: chmod +x gradlew
 
     - name: Run Lint
-      run: ./gradlew lintDebug
+      run: bash .github/scripts/gradle-retry.sh lintDebug
 
     - name: Run Unit Tests
-      run: ./gradlew testDebugUnitTest
+      run: bash .github/scripts/gradle-retry.sh testDebugUnitTest
 
     - name: Validate Compose Preview Screenshots
-      run: ./gradlew :app:validateDebugScreenshotTest
+      run: bash .github/scripts/gradle-retry.sh :app:validateDebugScreenshotTest
 
     - name: Upload screenshot test report on failure
       if: failure()
@@ -40,7 +40,7 @@ jobs:
         path: app/build/reports/screenshotTest/preview/debug/
 
     - name: Build Debug APK
-      run: ./gradlew assembleDebug
+      run: bash .github/scripts/gradle-retry.sh assembleDebug
 
   instrumented-tests:
     name: Instrumented Tests (API ${{ matrix.api-level }}${{ matrix.suffix && format(' {0}', matrix.suffix) || '' }} emulator)
@@ -156,6 +156,13 @@ jobs:
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
+    # The APKs are built before the emulator boots, so a dependency download that
+    # drops (a plugin the Gradle portal fails to serve, a Maven Central 429) is
+    # retried with a growing backoff instead of failing the leg after the boot;
+    # the test step below then only installs and runs.
+    - name: Build the app and test APKs
+      run: bash .github/scripts/gradle-retry.sh :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
+
     # The Android emulator needs hardware acceleration (KVM) to run an x86_64
     # system image at a usable speed. KVM is available on the Linux runners but
     # the device node needs permissions opened up for the action.
@@ -250,6 +257,13 @@ jobs:
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
+
+    # The APKs are built before the emulator boots, so a dependency download that
+    # drops (a plugin the Gradle portal fails to serve, a Maven Central 429) is
+    # retried with a growing backoff instead of failing the leg after the boot;
+    # the test step below then only installs and runs.
+    - name: Build the app and test APKs
+      run: bash .github/scripts/gradle-retry.sh :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
 
     - name: Enable KVM
       run: |
@@ -480,7 +494,7 @@ jobs:
             "ndk;29.0.14206865" 2>&1 | tail -3
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --no-daemon
+        run: bash .github/scripts/gradle-retry.sh assembleDebug --no-daemon
 
       # The runner image ships an outdated avdmanager that writes target=android-0
       # for minor-versioned packages (android-37.x); the emulator clamps that to
@@ -754,7 +768,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --no-daemon
+        run: bash .github/scripts/gradle-retry.sh assembleDebug --no-daemon
 
       - name: Install Android CLI
         run: |
