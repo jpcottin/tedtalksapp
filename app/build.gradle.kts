@@ -192,3 +192,13 @@ dependencies {
   screenshotTestImplementation(libs.androidx.compose.ui.tooling)
   screenshotTestImplementation(libs.screenshot.validation.api)
 }
+
+// The Unified Test Platform that runs connectedDebugAndroidTest downloads its own
+// dependencies when that task starts, after the emulator has booted. CI runs this
+// task with the APK build instead, where a failed download is retried before the
+// boot.
+tasks.register("resolveTestPlatformDependencies") {
+  description = "Downloads the Unified Test Platform dependencies of the instrumented tests."
+  val testPlatform = configurations.named("unified-test-platform-gradle-work-action")
+  doLast { logger.lifecycle("Test platform: ${testPlatform.get().resolve().size} files") }
+}
