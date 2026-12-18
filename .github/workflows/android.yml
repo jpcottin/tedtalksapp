@@ -158,10 +158,11 @@ jobs:
 
     # The APKs are built before the emulator boots, so a dependency download that
     # drops (a plugin the Gradle portal fails to serve, a Maven Central 429) is
-    # retried with a growing backoff instead of failing the leg after the boot;
-    # the test step below then only installs and runs.
+    # retried with a growing backoff instead of failing the leg after the boot.
+    # The test platform's own dependencies are downloaded here too; the test
+    # step below then only installs and runs.
     - name: Build the app and test APKs
-      run: bash .github/scripts/gradle-retry.sh :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
+      run: bash .github/scripts/gradle-retry.sh :app:assembleDebug :app:assembleDebugAndroidTest :app:resolveTestPlatformDependencies --no-daemon
 
     # The Android emulator needs hardware acceleration (KVM) to run an x86_64
     # system image at a usable speed. KVM is available on the Linux runners but
@@ -260,10 +261,11 @@ jobs:
 
     # The APKs are built before the emulator boots, so a dependency download that
     # drops (a plugin the Gradle portal fails to serve, a Maven Central 429) is
-    # retried with a growing backoff instead of failing the leg after the boot;
-    # the test step below then only installs and runs.
+    # retried with a growing backoff instead of failing the leg after the boot.
+    # The test platform's own dependencies are downloaded here too; the test
+    # step below then only installs and runs.
     - name: Build the app and test APKs
-      run: bash .github/scripts/gradle-retry.sh :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
+      run: bash .github/scripts/gradle-retry.sh :app:assembleDebug :app:assembleDebugAndroidTest :app:resolveTestPlatformDependencies --no-daemon
 
     - name: Enable KVM
       run: |
